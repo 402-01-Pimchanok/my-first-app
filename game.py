@@ -82,6 +82,3 @@ class LineMatchGame:
         self.start_item = None
         self.temp_line = None
 
-if __name__ == "__main__":
-    game = LineMatchGame(root)
-    root.mainloop()
