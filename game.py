@@ -1,4 +1,5 @@
 import random
+import streamlit as st
 
 questions = (
     ("Which keyword defines a function in Python? ", "def"),
