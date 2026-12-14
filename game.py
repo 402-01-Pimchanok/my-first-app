@@ -11,7 +11,7 @@ flipped = []
 matched = set()
 moves = 0
 
-status_label = tk.Label(root, text="จำนวนครั้งที่เปิด: 0", font=("Arial", 14))
+status_label = st.Label(root, text="จำนวนครั้งที่เปิด: 0", font=("Arial", 14))
 status_label.grid(row=4, column=0, columnspan=4, pady=8)
 
 
