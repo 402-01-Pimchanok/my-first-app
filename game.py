@@ -1,65 +1,63 @@
 import streamlit as st
-import pygame
 import random
-from PIL import Image
 
-# กำหนดขนาดของเกม
-WINDOW_WIDTH = 640  # ปรับขนาดหน้าต่างให้เหมาะกับตาราง 16x16
-WINDOW_HEIGHT = 640
-TILE_SIZE = 40  # ขนาดชิ้นส่วนย่อย
-ROWS, COLS = 16, 16  # จำนวนแถวและคอลัมน์เป็น 16x16
+SYMBOLS = ["🍎", "🐶", "🚗", "⭐", "🎵", "🎈", "🍕", "⚽"] * 2
+random.shuffle(SYMBOLS)
 
-def load_and_split_image(image_path):
-    """โหลดภาพและแบ่งเป็นชิ้นย่อย"""
-    image = Image.open(image_path)
-    image = image.resize((COLS * TILE_SIZE, ROWS * TILE_SIZE))  # ปรับขนาดภาพให้ตรงกับขนาดตาราง
+root.title("เกมจับคู่")
 
-    pieces = []
-    for row in range(ROWS):
-        for col in range(COLS):
-            left = col * TILE_SIZE
-            top = row * TILE_SIZE
-            piece = image.crop((left, top, left + TILE_SIZE, top + TILE_SIZE))
-            pieces.append(piece)
+buttons = []
+flipped = []
+matched = set()
+moves = 0
 
-    return pieces
+status_label = tk.Label(root, text="จำนวนครั้งที่เปิด: 0", font=("Arial", 14))
+status_label.grid(row=4, column=0, columnspan=4, pady=8)
 
-def shuffle_pieces(pieces):
-    """สุ่มเรียงชิ้นส่วน"""
-    random.shuffle(pieces)
-    return pieces
 
-def draw_puzzle(screen, pieces):
-    """วาดภาพปริศนา"""
-    index = 0
-    for row in range(ROWS):
-        for col in range(COLS):
-            piece_image = pygame.image.fromstring(pieces[index].tobytes(), pieces[index].size, pieces[index].mode)
-            screen.blit(piece_image, (col * TILE_SIZE, row * TILE_SIZE))
-            index += 1
+def hide_cards():
+  for idx in flipped:
+    if idx not in matched:
+      buttons[idx].config(text="?", bg="#4A90E2", fg="white")
+  flipped.clear()
 
-def main():
-    # เริ่มต้น pygame
-    pygame.init()
-    screen = pygame.display.set_mode((WINDOW_WIDTH, WINDOW_HEIGHT))
-    pygame.display.set_caption("Puzzle Game")
 
-    # โหลดและตัดภาพ
-    image_path = '5.png'  # ใส่ path ของรูปที่ต้องการ
-    pieces = load_and_split_image(image_path)
-    pieces = shuffle_pieces(pieces)
+def on_click(idx):
+  global moves
+  if idx in flipped or idx in matched or len(flipped) == 2:
+    return
 
-    running = True
-    while running:
-        for event in pygame.event.get():
-            if event.type == pygame.QUIT:
-                running = False
+  buttons[idx].config(text=SYMBOLS[idx], bg="white", fg="black")
+  flipped.append(idx)
 
-        screen.fill((255, 255, 255))  # สีพื้นหลังขาว
-        draw_puzzle(screen, pieces)
-        pygame.display.flip()
+  if len(flipped) == 2:
+    moves += 1
+    status_label.config(text=f"จำนวนครั้งที่เปิด: {moves}")
+    i, j = flipped
+    if SYMBOLS[i] == SYMBOLS[j]:
+      matched.update([i, j])
+      flipped.clear()
+      if len(matched) == len(SYMBOLS):
+        status_label.config(text=f"ชนะแล้ว! ใช้ทั้งหมด {moves} ครั้ง")
+    else:
+      root.after(700, hide_cards)
 
-    pygame.quit()
+
+for idx in range(len(SYMBOLS)):
+  btn = tk.Button(
+      root,
+      text="?",
+      width=6,
+      height=3,
+      font=("Arial", 18, "bold"),
+      bg="#4A90E2",
+      fg="white",
+      command=lambda i=idx: on_click(i),
+  )
+  btn.grid(row=idx // 4, column=idx % 4, padx=4, pady=4)
+  buttons.append(btn)
+
+root.mainloop()
 
 if __name__ == "__main__":
     main()
