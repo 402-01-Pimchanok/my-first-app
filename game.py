@@ -82,3 +82,4 @@ class LineMatchGame:
         self.start_item = None
         self.temp_line = None
 
+st.divider()
