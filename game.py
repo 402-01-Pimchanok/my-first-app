@@ -1,6 +1,4 @@
 import streamlit as st
-import pygame
-import sys
 
 pygame.init()
 WIDTH, HEIGHT = 700, 450
