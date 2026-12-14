@@ -83,6 +83,6 @@ class LineMatchGame:
         self.temp_line = None
 
 if __name__ == "__main__":
-    root = tk.Tk()
+    root = tk.st()
     game = LineMatchGame(root)
     root.mainloop()
