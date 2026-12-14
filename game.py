@@ -4,7 +4,7 @@ import random
 SYMBOLS = ["🍎", "🐶", "🚗", "⭐", "🎵", "🎈", "🍕", "⚽"] * 2
 random.shuffle(SYMBOLS)
 
-root.title("เกมจับคู่")
+st.title("เกมจับคู่")
 
 buttons = []
 flipped = []
@@ -40,12 +40,12 @@ def on_click(idx):
       if len(matched) == len(SYMBOLS):
         status_label.config(text=f"ชนะแล้ว! ใช้ทั้งหมด {moves} ครั้ง")
     else:
-      root.after(700, hide_cards)
+      st.after(700, hide_cards)
 
 
 for idx in range(len(SYMBOLS)):
   btn = tk.Button(
-      root,
+      st,
       text="?",
       width=6,
       height=3,
@@ -57,7 +57,7 @@ for idx in range(len(SYMBOLS)):
   btn.grid(row=idx // 4, column=idx % 4, padx=4, pady=4)
   buttons.append(btn)
 
-root.mainloop()
+st.mainloop()
 
 if __name__ == "__main__":
     main()
