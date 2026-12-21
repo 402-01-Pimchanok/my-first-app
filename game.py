@@ -5,19 +5,6 @@ import streamlit.components.v1 as components
 def reset_game():
     st.session_state.start = time.time()
     st.session_state.is_ended = False
-    
-st.button("เริ่มเล่นเกม", on_click=reset_game)
-
-if "start" in st.session_state and not st.session_state.get("is_ended", False):
-    time_left = int(60 - (time.time() - st.session_state.start))
-
-    if time_left > 0:
-        st.error(f"⏳ เหลือเวลา: {time_left} วินาที")
-    else:
-        st.session_state.is_ended = True
-        st.rerun()
-        time.sleep(1)
-        st.rerun()
 
     
 # ตั้งค่าหน้าเว็บให้แสดงผลเต็มหน้าจอ
@@ -37,6 +24,19 @@ st.markdown("""
     </style>
 """, unsafe_allow_html=True)
 
+st.button("เริ่มเล่นเกม", on_click=reset_game)
+
+if "start" in st.session_state and not st.session_state.get("is_ended", False):
+    time_left = int(60 - (time.time() - st.session_state.start))
+
+    if time_left > 0:
+        st.error(f"⏳ เหลือเวลา: {time_left} วินาที")
+    else:
+        st.session_state.is_ended = True
+        st.rerun()
+        time.sleep(1)
+        st.rerun()
+        
 # เก็บโค้ดเกม HTML/CSS/JS ไว้ในตัวแปร String (ครอบด้วย """ ... """)
 html_game_code = """
 <!DOCTYPE html>
