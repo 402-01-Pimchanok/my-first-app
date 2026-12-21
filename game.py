@@ -1,63 +1,404 @@
 import streamlit as st
-import random
+import streamlit.components.v1 as components
 
-SYMBOLS = ["🍎", "🐶", "🚗", "⭐", "🎵", "🎈", "🍕", "⚽"] * 2
-random.shuffle(SYMBOLS)
+# ตั้งค่าหน้าเว็บให้แสดงผลเต็มหน้าจอ
+st.set_page_config(
+    page_title="เกมจับคู่สูตรเรขาคณิตวิเคราะห์ ม.4",
+    layout="wide",
+    initial_sidebar_state="collapsed"
+)
 
-st.title("เกมจับคู่")
+# ซ่อนขอบ Padding ด้านบนของ Streamlit เพื่อให้เกมดูเต็มจอขึ้น
+st.markdown("""
+    <style>
+        .block-container {
+            padding-top: 1rem;
+            padding-bottom: 0rem;
+        }
+    </style>
+""", unsafe_allow_html=True)
 
-buttons = []
-flipped = []
-matched = set()
-moves = 0
+# เก็บโค้ดเกม HTML/CSS/JS ไว้ในตัวแปร String (ครอบด้วย """ ... """)
+html_game_code = """
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เกมจับคู่สูตรเรขาคณิตวิเคราะห์ ม.4</title>
+    <script>
+        window.MathJax = {
+            tex: { inlineMath: [['$', '$'], ['\\\\(', '\\\\)']] },
+            svg: { fontCache: 'global' }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
 
-status_label = st.Label(root, text="จำนวนครั้งที่เปิด: 0", font=("Arial", 14))
-status_label.grid(row=4, column=0, columnspan=4, pady=8)
+    <style>
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background: linear-gradient(135deg, #eef2f3 0%, #8e9eab 100%);
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            box-sizing: border-box;
+            border-radius: 15px;
+        }
 
+        h1 {
+            color: #1e293b;
+            text-align: center;
+            margin-bottom: 5px;
+            font-size: clamp(1.5rem, 4vw, 2.2rem);
+        }
 
-def hide_cards():
-  for idx in flipped:
-    if idx not in matched:
-      buttons[idx].config(text="?", bg="#4A90E2", fg="white")
-  flipped.clear()
+        .subtitle {
+            color: #475569;
+            margin-bottom: 20px;
+            text-align: center;
+        }
 
+        .stats-bar {
+            display: flex;
+            gap: 20px;
+            background: white;
+            padding: 10px 25px;
+            border-radius: 50px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            margin-bottom: 25px;
+            font-weight: 600;
+            color: #334155;
+        }
 
-def on_click(idx):
-  global moves
-  if idx in flipped or idx in matched or len(flipped) == 2:
-    return
+        .game-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            width: 100%;
+            max-width: 900px;
+        }
 
-  buttons[idx].config(text=SYMBOLS[idx], bg="white", fg="black")
-  flipped.append(idx)
+        .column {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
 
-  if len(flipped) == 2:
-    moves += 1
-    status_label.config(text=f"จำนวนครั้งที่เปิด: {moves}")
-    i, j = flipped
-    if SYMBOLS[i] == SYMBOLS[j]:
-      matched.update([i, j])
-      flipped.clear()
-      if len(matched) == len(SYMBOLS):
-        status_label.config(text=f"ชนะแล้ว! ใช้ทั้งหมด {moves} ครั้ง")
-    else:
-      st.after(700, hide_cards)
+        .column-title {
+            text-align: center;
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: #1e293b;
+            background: rgba(255, 255, 255, 0.7);
+            padding: 8px;
+            border-radius: 8px;
+            margin-bottom: 5px;
+        }
 
+        .card {
+            background-color: #ffffff;
+            border: 2px solid #cbd5e1;
+            border-radius: 12px;
+            padding: 15px 20px;
+            min-height: 65px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #1e293b;
+            cursor: pointer;
+            user-select: none;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            transition: all 0.25s ease;
+        }
 
-for idx in range(len(SYMBOLS)):
-  btn = tk.Button(
-      st,
-      text="?",
-      width=6,
-      height=3,
-      font=("Arial", 18, "bold"),
-      bg="#4A90E2",
-      fg="white",
-      command=lambda i=idx: on_click(i),
-  )
-  btn.grid(row=idx // 4, column=idx % 4, padx=4, pady=4)
-  buttons.append(btn)
+        .card:hover:not(.matched):not(.wrong) {
+            border-color: #3b82f6;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(59, 130, 246, 0.15);
+        }
 
-st.mainloop()
+        .card.selected {
+            background-color: #eff6ff;
+            border-color: #2563eb;
+            color: #1d4ed8;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.25);
+        }
 
-if __name__ == "__main__":
-    main()
+        .card.wrong {
+            background-color: #fef2f2 !important;
+            border-color: #ef4444 !important;
+            color: #b91c1c !important;
+            animation: shake 0.4s ease-in-out;
+        }
+
+        .card.matched {
+            background-color: #dcfce7;
+            border-color: #22c55e;
+            color: #15803d;
+            opacity: 0;
+            transform: scale(0.85);
+            pointer-events: none;
+            transition: opacity 0.5s ease 0.2s, transform 0.5s ease 0.2s, background-color 0.2s;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-8px); }
+            40% { transform: translateX(8px); }
+            60% { transform: translateX(-6px); }
+            80% { transform: translateX(6px); }
+        }
+
+        #restart-btn {
+            margin-top: 30px;
+            padding: 12px 30px;
+            font-family: 'Sarabun', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            background-color: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(37, 99, 235, 0.3);
+            transition: background-color 0.2s, transform 0.1s;
+        }
+
+        #restart-btn:hover {
+            background-color: #1d4ed8;
+        }
+
+        #win-message {
+            display: none;
+            text-align: center;
+            background: white;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+            margin-top: 20px;
+        }
+
+        @media (max-width: 650px) {
+            .game-container { gap: 12px; }
+            .card { padding: 10px; font-size: 0.95rem; min-height: 75px; }
+        }
+    </style>
+</head>
+<body>
+
+    <h1>📐 จับคู่สูตรเรขาคณิตวิเคราะห์ ม.4</h1>
+    <div class="subtitle">คลิกเลือก <b>ชื่อสูตร (ฝั่งซ้าย)</b> คู่กับ <b>สมการ/สูตร (ฝั่งขวา)</b> ให้ถูกต้อง</div>
+
+    <div class="stats-bar">
+        <div>จับคู่สำเร็จ: <span id="score">0</span> / <span id="total">0</span></div>
+        <div>ตอบผิด: <span id="mistakes" style="color: #ef4444;">0</span> ครั้ง</div>
+    </div>
+
+    <div class="game-container" id="game-board">
+        <div class="column" id="left-col">
+            <div class="column-title">ชื่อสูตร</div>
+        </div>
+        <div class="column" id="right-col">
+            <div class="column-title">สูตรคณิตศาสตร์</div>
+        </div>
+    </div>
+
+    <div id="win-message">
+        <h2 style="color: #16a34a; margin-top: 0;">🎉 ยอดเยี่ยมมาก! คุณจำสูตรได้ครบทั้งหมดแล้ว</h2>
+        <p id="final-stats" style="font-size: 1.1rem; color: #334155;"></p>
+    </div>
+
+    <button id="restart-btn" onclick="initGame()">เริ่มเล่นใหม่ / สลับโจทย์</button>
+
+    <script>
+        const formulasData = [
+            { id: 1, name: "ระยะห่างระหว่างจุด 2 จุด", formula: "$d = \\\\sqrt{(x_2 - x_1)^2 + (y_2 - y_1)^2}$" },
+            { id: 2, name: "จุดกึ่งกลางระหว่างจุด 2 จุด", formula: "$\\\\left( \\\\frac{x_1 + x_2}{2}, \\\\frac{y_1 + y_2}{2} \\\\right)$" },
+            { id: 3, name: "ความชันของเส้นตรง ($m$)", formula: "$m = \\\\frac{y_2 - y_1}{x_2 - x_1}$" },
+            { id: 4, name: "ความชันจากรูปทั่วไป $Ax+By+C=0$", formula: "$m = -\\\\frac{A}{B}$" },
+            { id: 5, name: "เส้นตรง 2 เส้นตั้งฉากกัน", formula: "$m_1 \\\\cdot m_2 = -1$" },
+            { id: 6, name: "สมการเส้นตรง (รู้จุดและความชัน)", formula: "$y - y_1 = m(x - x_1)$" },
+            { id: 7, name: "ระยะห่างระหว่างจุดกับเส้นตรง", formula: "$d = \\\\frac{|Ax_1 + By_1 + C|}{\\\\sqrt{A^2 + B^2}}$" },
+            { id: 8, name: "ระยะห่างระหว่างเส้นคู่ขนาน", formula: "$d = \\\\frac{|C_1 - C_2|}{\\\\sqrt{A^2 + B^2}}$" }
+        ];
+
+        let selectedLeft = null;
+        let selectedRight = null;
+        let matchedPairs = 0;
+        let mistakes = 0;
+        let isProcessing = false;
+
+        const leftCol = document.getElementById('left-col');
+        const rightCol = document.getElementById('right-col');
+        const scoreEl = document.getElementById('score');
+        const totalEl = document.getElementById('total');
+        const mistakesEl = document.getElementById('mistakes');
+        const winMessage = document.getElementById('win-message');
+        const gameBoard = document.getElementById('game-board');
+
+        function shuffle(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function initGame() {
+            selectedLeft = null;
+            selectedRight = null;
+            matchedPairs = 0;
+            mistakes = 0;
+            isProcessing = false;
+
+            scoreEl.innerText = matchedPairs;
+            totalEl.innerText = formulasData.length;
+            mistakesEl.innerText = mistakes;
+            winMessage.style.display = 'none';
+            gameBoard.style.display = 'grid';
+
+            leftCol.innerHTML = '<div class="column-title">ชื่อสูตร</div>';
+            rightCol.innerHTML = '<div class="column-title">สูตรคณิตศาสตร์</div>';
+
+            const shuffledLeft = shuffle(formulasData);
+            const shuffledRight = shuffle(formulasData);
+
+            shuffledLeft.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.dataset.id = item.id;
+                card.dataset.side = 'left';
+                card.innerHTML = item.name;
+                card.addEventListener('click', () => handleCardClick(card));
+                leftCol.appendChild(card);
+            });
+
+            shuffledRight.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.dataset.id = item.id;
+                card.dataset.side = 'right';
+                card.innerHTML = item.formula;
+                card.addEventListener('click', () => handleCardClick(card));
+                rightCol.appendChild(card);
+            });
+
+            if (window.MathJax && MathJax.typesetPromise) {
+                MathJax.typesetPromise();
+            }
+        }
+
+        function handleCardClick(card) {
+            if (isProcessing || card.classList.contains('matched') || card.classList.contains('wrong')) {
+                return;
+            }
+
+            const side = card.dataset.side;
+
+            if (side === 'left') {
+                if (selectedLeft === card) {
+                    card.classList.remove('selected');
+                    selectedLeft = null;
+                    return;
+                }
+                if (selectedLeft) selectedLeft.classList.remove('selected');
+                selectedLeft = card;
+                card.classList.add('selected');
+            } else {
+                if (selectedRight === card) {
+                    card.classList.remove('selected');
+                    selectedRight = null;
+                    return;
+                }
+                if (selectedRight) selectedRight.classList.remove('selected');
+                selectedRight = card;
+                card.classList.add('selected');
+            }
+
+            if (selectedLeft && selectedRight) {
+                checkMatch();
+            }
+        }
+
+        function checkMatch() {
+            isProcessing = true;
+            const leftCard = selectedLeft;
+            const rightCard = selectedRight;
+
+            if (leftCard.dataset.id === rightCard.dataset.id) {
+                leftCard.classList.remove('selected');
+                rightCard.classList.remove('selected');
+                leftCard.classList.add('matched');
+                rightCard.classList.add('matched');
+
+                triggerFireworks(leftCard);
+                triggerFireworks(rightCard);
+
+                matchedPairs++;
+                scoreEl.innerText = matchedPairs;
+
+                resetSelection();
+
+                if (matchedPairs === formulasData.length) {
+                    setTimeout(() => {
+                        gameBoard.style.display = 'none';
+                        winMessage.style.display = 'block';
+                        document.getElementById('final-stats').innerText =
+                            `คุณจับคู่ครบทั้ง ${formulasData.length} สูตร โดยตอบผิดไปทั้งหมด ${mistakes} ครั้ง`;
+                        confetti({ particleCount: 150, spread: 80, origin: { y: 0.6 } });
+                    }, 800);
+                }
+            } else {
+                mistakes++;
+                mistakesEl.innerText = mistakes;
+
+                leftCard.classList.remove('selected');
+                rightCard.classList.remove('selected');
+                leftCard.classList.add('wrong');
+                rightCard.classList.add('wrong');
+
+                setTimeout(() => {
+                    leftCard.classList.remove('wrong');
+                    rightCard.classList.remove('wrong');
+                    resetSelection();
+                }, 600);
+            }
+        }
+
+        function resetSelection() {
+            selectedLeft = null;
+            selectedRight = null;
+            isProcessing = false;
+        }
+
+        function triggerFireworks(element) {
+            const rect = element.getBoundingClientRect();
+            const x = (rect.left + rect.width / 2) / window.innerWidth;
+            const y = (rect.top + rect.height / 2) / window.innerHeight;
+
+            confetti({
+                particleCount: 45,
+                spread: 60,
+                startVelocity: 25,
+                origin: { x: x, y: y },
+                colors: ['#22c55e', '#3b82f6', '#eab308', '#ec4899']
+            });
+        }
+
+        window.addEventListener('DOMContentLoaded', initGame);
+    </script>
+</body>
+</html>
+"""
+
+# แสดงผล HTML บน Streamlit
+components.html(html_game_code, height=1050, scrolling=True)
