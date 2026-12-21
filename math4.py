@@ -232,18 +232,18 @@ html_game_code = r"""
             { id: 8, name: "ระยะห่างระหว่างเส้นคู่ขนาน", formula: "$d = \\\\frac{|C_1 - C_2|}{\\\\sqrt{A^2 + B^2}}$" }
         ];
 
-        const INITIAL\_TIME = 90;
-        let timeRemaining = INITIAL\_TIME;
+        const INITIAL_TIME = 90;
+        let timeRemaining = INITIAL_TIME;
         let timerInterval = null;
 
        function startTimer() { 
           clearInterval(timerInterval);
-          timeRemaining = INITIAL\_TIME;
+          timeRemaining = INITIAL_TIME;
           updateTimerDisplay();
-          timerInterval = setInterval(() \=&gt; {
+          timerInterval = setInterval(() => {
              timeRemaining--;
              updateTimerDisplay();
-             if (timeRemaining &lt;= 0) {
+             if (timeRemaining <= 0) {
                 handleGameOver();
               }
             }, 1000);
