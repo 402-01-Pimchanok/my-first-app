@@ -20,7 +20,7 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 # เก็บโค้ดเกม HTML/CSS/JS ไว้ในตัวแปร String (ครอบด้วย """ ... """)
-html_game_code =r"""
+html_game_code = r"""
 <!DOCTYPE html>
 <html lang="th">
 <head>
@@ -457,7 +457,7 @@ html_game_code =r"""
 
        if (document.readyState === 'loading') {
           window.addEventListener('DOMContentLoaded', initGame);
-       } else {
+       }else{
           initGame();
        }
     </script>
