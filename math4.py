@@ -200,7 +200,7 @@ html_game_code = r"""
 
     <div class="stats-bar">
         <div>จับคู่สำเร็จ: <span id="score">0</span> / <span id="total">0</span></div>
-        <div>⏱️ เวลาเหลือ: <span>01:30</span></div>
+        <div>⏱️ เวลาเหลือ: <span id="timer">01:30</span></div>
         <div>ตอบผิด: <span id="mistakes" style="color: #ef4444;">0</span> ครั้ง</div>
     </div>
 
