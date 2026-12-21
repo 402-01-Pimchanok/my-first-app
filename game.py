@@ -2,7 +2,11 @@ import time
 import streamlit as st
 import streamlit.components.v1 as components
 
-st.button("🎮 เริ่มเล่นเกม", on_click=reset_game)
+def reset_game():
+    st.session_state.start = time.time()
+    st.session_state.is_ended = False
+    
+st.button("เริ่มเล่นเกม", on_click=reset_game)
 
 if "start" in st.session_state and not st.session_state.get("is_ended", False):
     time_left = int(60 - (time.time() - st.session_state.start))
@@ -12,7 +16,8 @@ if "start" in st.session_state and not st.session_state.get("is_ended", False):
     else:
         st.session_state.is_ended = True
         st.rerun()
-        
+
+    
 # ตั้งค่าหน้าเว็บให้แสดงผลเต็มหน้าจอ
 st.set_page_config(
     page_title="เกมจับคู่สูตรเรขาคณิตวิเคราะห์ ม.4",
