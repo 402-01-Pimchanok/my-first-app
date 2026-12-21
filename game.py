@@ -416,6 +416,9 @@ html_game_code = """
 </body>
 </html>
 """
-        
+
+time.sleep(1)
+    st.rerun()
+
 # แสดงผล HTML บน Streamlit
 components.html(html_game_code, height=1050, scrolling=True)
