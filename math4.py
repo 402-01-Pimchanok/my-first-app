@@ -235,21 +235,6 @@ html_game_code = r"""
         const INITIAL\_TIME = 90;
         let timeRemaining = INITIAL\_TIME;
         let timerInterval = null;
-        
-        let selectedLeft = null;
-        let selectedRight = null;
-        let matchedPairs = 0;
-        let mistakes = 0;
-        let isProcessing = false;
-
-        const leftCol = document.getElementById('left-col');
-        const rightCol = document.getElementById('right-col');
-        const scoreEl = document.getElementById('score');
-        const totalEl = document.getElementById('total');
-        const mistakesEl = document.getElementById('mistakes');
-        const winMessage = document.getElementById('win-message');
-        const winTitle = document.getElementById('win-title');
-        const gameBoard = document.getElementById('game-board');
 
        function startTimer() { 
           clearInterval(timerInterval);
@@ -277,10 +262,6 @@ html_game_code = r"""
                 }
               }
             }
-
-        function stopTimer() {
-           clearInterval(timerInterval);
-        }
 
         function handleGameOver() {
            stopTimer();
