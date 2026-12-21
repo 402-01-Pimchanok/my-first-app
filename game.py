@@ -16,6 +16,8 @@ if "start" in st.session_state and not st.session_state.get("is_ended", False):
     else:
         st.session_state.is_ended = True
         st.rerun()
+        time.sleep(1)
+        st.rerun()
 
     
 # ตั้งค่าหน้าเว็บให้แสดงผลเต็มหน้าจอ
@@ -417,8 +419,6 @@ html_game_code = """
 </html>
 """
 
-time.sleep(1)
-    st.rerun()
 
 # แสดงผล HTML บน Streamlit
 components.html(html_game_code, height=1050, scrolling=True)
